@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maitri Vaghela | LLM Reliability Research</title>
+<meta name="description" content="Maitri Vaghela: software engineer (eBay, Tesla, Goldman Sachs) researching LLM reliability, source authority and knowledge conflicts in retrieval-augmented QA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b1d23; --muted:#5d6270; --line:#e4e1da; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5f5b; --accent-soft:#e6f0ee; --max:1080px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:76px}
+  body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:24px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;white-space:nowrap}
+  .brand:hover{text-decoration:none}
+  .mono{width:34px;height:34px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:Fraunces,serif;font-size:15px;letter-spacing:.5px}
+  nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav a{color:var(--muted);font-size:14.5px;font-weight:500;white-space:nowrap}
+  nav a:hover{color:var(--ink);text-decoration:none}
+
+  /* Hero */
+  .hero{padding:80px 24px 64px;display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:center}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(34px,4.6vw,52px);line-height:1.12;letter-spacing:-.01em;margin-bottom:20px}
+  .lede{font-size:18px;color:var(--muted);max-width:56ch;margin-bottom:28px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 17px;border-radius:999px;font-weight:600;font-size:14.5px;border:1px solid var(--accent)}
+  .btn:hover{text-decoration:none}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#174a47}
+  .btn.ghost{color:var(--accent);background:transparent}
+  .btn.ghost:hover{background:var(--accent-soft)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:13px;padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:500}
+  .photo{justify-self:center;width:100%;max-width:320px;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:linear-gradient(145deg,#2a6f6a,#173f3d);position:relative;box-shadow:0 20px 40px -24px rgba(23,63,61,.55)}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
+  .photo .fallback{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-family:Fraunces,serif;font-size:84px;opacity:.9}
+
+  /* Sections */
+  section{padding:72px 0;border-top:1px solid var(--line)}
+  .sec-head{margin-bottom:36px}
+  .sec-label{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.2}
+  .sec-intro{color:var(--muted);margin-top:10px;max-width:64ch}
+
+  /* Projects */
+  .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column}
+  .card .status{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+  .card h3{font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;margin-bottom:6px}
+  .card .q{font-weight:500;margin-bottom:14px}
+  .card p{color:var(--muted);font-size:15px;margin-bottom:12px}
+  .card .finding{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:14.5px;color:var(--ink);margin-bottom:16px}
+  .card .finding b{color:var(--accent)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;margin-bottom:16px}
+  .tag{font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+  .card .more{font-weight:600;font-size:14.5px}
+
+  /* Timeline */
+  .timeline{display:flex;flex-direction:column;gap:18px}
+  .item{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
+  .when{color:var(--muted);font-size:14.5px;font-weight:500}
+  .item h3{font-size:18px;font-weight:600}
+  .meta{color:var(--muted);font-size:14.5px}
+  .tech{margin-top:12px;font-size:14px;color:var(--muted)}
+  .item h3 a{color:var(--ink)}
+  .item h3 a:hover{color:var(--accent)}
+  .interests .chip{font-size:14.5px;padding:8px 16px}
+  .skills{grid-template-columns:repeat(2,1fr)}
+  .meta.last{margin-bottom:12px}
+  .item .org{color:var(--accent);font-weight:500}
+  .item ul{padding-left:18px;color:var(--muted);font-size:15px}
+  .item li{margin-bottom:6px}
+  .item p{color:var(--muted);font-size:15px}
+
+  /* Skills */
+  .skills{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .skill h3{font-size:16px;font-weight:600;margin-bottom:12px}
+  .skill .chips .chip{background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+  /* Contact */
+  .contact{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:start}
+  .links{display:flex;flex-direction:column;gap:12px}
+  .link-row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;color:var(--ink);font-weight:500}
+  .link-row span{color:var(--muted);font-weight:400;font-size:14.5px}
+  .link-row:hover{border-color:var(--accent);text-decoration:none}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;padding:40px 24px 48px;gap:28px}
+    .photo{max-width:160px;justify-self:start;order:-1}
+    .projects{grid-template-columns:1fr}
+    .item{grid-template-columns:1fr;gap:6px}
+    .skills,.contact{grid-template-columns:1fr}
+    .brand .name{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top"><span class="mono">MV</span><span class="name">Maitri Vaghela</span></a>
+    <nav>
+      <a href="#interests">Research</a>
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#education">Education</a>
+      <a href="#skills">Skills</a>
+      <a href="#honors">Honors</a>
+      <a href="#writing">Writing</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow">Software Engineer &middot; LLM Reliability Research</div>
+      <h1>Researching the reliability of LLM systems.</h1>
+      <p class="lede">I research the reliability of LLM systems, with a focus on two areas: how models handle conflicting sources, and whether AI-generated code behaves as intended. This builds on 6+ years of experience as a software engineer.</p>
+      <div class="btns">
+        <a class="btn primary" href="cv.pdf" target="_blank" rel="noopener">Download CV</a>
+        <a class="btn primary" href="resume.pdf" target="_blank" rel="noopener">Download Resume</a>
+        <a class="btn ghost" href="#projects">View projects</a>
+        <a class="btn ghost" href="https://github.com/MaitriVaghela" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="chips">
+        <span class="chip">LLM decision-making under conflicting sources</span>
+        <span class="chip">Reliability of AI-generated code</span>
+        <span class="chip">Differential testing</span>
+      </div>
+    </div>
+    <div class="photo">
+      <span class="fallback">MV</span>
+      <img src="photo.jpg" alt="Maitri Vaghela" onerror="this.remove()">
+    </div>
+  </div>
+
+  <!-- RESEARCH INTERESTS -->
+  <section id="interests">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-label">Research</div>
+        <h2>Research interests</h2>
+      </div>
+      <div class="chips interests">
+        <span class="chip">Natural Language Processing</span>
+        <span class="chip">Large Language Models</span>
+        <span class="chip">Knowledge Conflicts in Retrieval-Augmented Generation</span>
+        <span class="chip">Temporal Reasoning under Documentation-Code Drift</span>
+        <span class="chip">Semantic Equivalence of Generated Data Operations</span>
+        <span class="chip">Multi-source Information Integration</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-label">Projects</div>
+        <h2>Research projects</h2>
+        <p class="sec-intro">Three controlled experiments, each grounded in a failure I saw while working on production systems.</p>
+      </div>
+      <div class="projects">
+
+        <article class="card">
+          <div class="status">Preprint in preparation</div>
+          <h3>ConflictRAG</h3>
+          <div class="q">When two documents disagree, which one does the model follow?</div>
+          <p>15 yes/no policy questions, each paired with a correct document and a plausible but wrong one, run in both orders with gpt-4o-mini.</p>
+          <div class="finding"><b>Finding:</b> 73% accuracy with the correct document first vs. 87% with it last. Answers were driven by document position rather than document authority.</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">OpenAI API</span><span class="tag">gpt-4o-mini</span><span class="tag">Document-order ablation</span><span class="tag">Recency bias</span><span class="tag">pandas</span><span class="tag">Jupyter</span></div>
+          <a class="more" href="https://github.com/MaitriVaghela/rag-conflict-study" target="_blank" rel="noopener">View repository &rarr;</a>
+        </article>
+
+        <article class="card">
+          <div class="status">Preprint in preparation</div>
+          <h3>AuthorityRAG</h3>
+          <div class="q">Can a model tell which rule was in force on a given date?</div>
+          <p>18 questions across 12 jurisdictions (US federal, UK, Australia, NZ and US state level). Each gives the prior rule, its replacement and a transaction date, and the model must answer from the rule that governed. gpt-4o-mini answers; GPT-4o judges semantic correctness, avoiding exact-match false negatives and self-leniency bias.</p>
+          <div class="finding"><b>Analysis:</b> accuracy split by governing document (pre vs. post), with a failure drill-down showing which question types led the model to pick the most specific-looking answer regardless of the date.</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">OpenAI API</span><span class="tag">gpt-4o-mini</span><span class="tag">GPT-4o judge</span><span class="tag">LLM-as-judge</span><span class="tag">Superseded-rule conflict</span><span class="tag">pandas</span><span class="tag">Jupyter</span></div>
+          <a class="more" href="https://github.com/MaitriVaghela/rag-regulatory-conflict" target="_blank" rel="noopener">View repository &rarr;</a>
+        </article>
+
+        <article class="card">
+          <div class="status">Open source</div>
+          <h3>DiffCheck</h3>
+          <div class="q">Code that passes every test can still be wrong.</div>
+          <p>LLMs migrate 11 legacy business rules from imperative Python into declarative specs. Each spec is checked against frozen unit tests, then run side by side with the original on 4,000 seeded inputs per rule.</p>
+          <div class="finding"><b>Finding:</b> across 3 models &times; 2 runs, two of 11 rules diverged silently in every run while passing all unit tests.</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">OpenAI API</span><span class="tag">gpt-4o / gpt-4o-mini / gpt-4.1-mini</span><span class="tag">Differential testing</span><span class="tag">matplotlib</span></div>
+          <a class="more" href="https://github.com/MaitriVaghela/diffcheck" target="_blank" rel="noopener">View repository &rarr;</a>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-label">Experience</div>
+        <h2>Industry background</h2>
+      </div>
+      <div class="timeline">
+
+        <div class="item">
+          <div>
+            <h3>Career Break: Research on LLM Reliability</h3>
+            <div class="meta last">Mar 2026 &ndash; Present</div>
+            <ul>
+              <li>Developed DiffCheck, a differential testing tool that verifies whether LLM-translated code preserves the behaviour of the original, and found translations that pass all unit tests yet differ on specific inputs.</li>
+              <li>Designed experiments on which source a model relies on when two documents disagree: effects of document order, recency and the rule in force on a given date.</li>
+              <li>Preparing the results for publication as an arXiv preprint.</li>
+            </ul>
+            <p style="margin-top:10px;font-size:14.5px">Code: <a href="https://github.com/MaitriVaghela/diffcheck" target="_blank" rel="noopener">diffcheck</a> &middot; <a href="https://github.com/MaitriVaghela/rag-conflict-study" target="_blank" rel="noopener">rag-conflict-study</a> &middot; <a href="https://github.com/MaitriVaghela/rag-regulatory-conflict" target="_blank" rel="noopener">rag-regulatory-conflict</a> &middot; <a href="https://github.com/MaitriVaghela" target="_blank" rel="noopener">github.com/MaitriVaghela</a></p>
+          </div>
+        </div>
+
+        <div class="item">
+          <div>
+            <h3>Software Engineer 3, eBay</h3>
+            <div class="meta">San Jose, California, USA</div>
+            <div class="meta last">Dec 2023 &ndash; Mar 2026</div>
+            <ul>
+              <li>Designed and built highly scalable, fault-tolerant backend distributed systems to detect fraud and secure marketplace transactions.</li>
+              <li>Led large-scale Risk platform migrations for checkpoints, preserving metric parity across 2.7B+ daily calls under strict (&lt;100 ms) latency requirements.</li>
+              <li>Built real-time rule evaluation systems for Buyer Verification, UPI and privilege controls, impacting 200 million users daily.</li>
+              <li>Led vendor integrations with secure data sharing, encryption, caching and enhanced monitoring, supporting millions of daily evaluations.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="item">
+          <div>
+            <h3>Software Engineer, Tesla</h3>
+            <div class="meta">Bellevue, Washington, USA</div>
+            <div class="meta last">Mar 2021 &ndash; Aug 2023</div>
+            <ul>
+              <li>Designed and launched APIs exposing bank partner data with full CRUD capabilities, and built a C# search tool to centralize partner-related vehicle information.</li>
+              <li>Developed a customer-facing application adopted across Tesla dealerships in the U.S. and Canada to capture buyer details and show payment estimates, driving a 50% increase in customer adoption.</li>
+              <li>Onboarded multiple countries to a financial calculator handling jurisdiction-specific fees, taxes and financial metrics across heterogeneous, often-conflicting data sources.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="item">
+          <div>
+            <h3>Software Engineer &ndash; Technology Analyst, Goldman Sachs Ayco</h3>
+            <div class="meta">Cohoes, New York, USA</div>
+            <div class="meta last">Feb 2019 &ndash; Dec 2020</div>
+            <ul>
+              <li>Developed features and fixes for Ayco applications communicating with financial web services.</li>
+              <li>Rebuilt a deprecated Java application for data preprocessing and transformation, keeping critical data pipelines running with improved maintainability.</li>
+              <li>Automated internal data backup workflows using C# and SSIS, and bridged communication between finance and engineering teams on global deliverables.</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-label">Education</div>
+        <h2>Academic background</h2>
+      </div>
+      <div class="timeline">
+
+        <div class="item">
+          <div>
+            <h3>M.S. in Computer Science</h3>
+            <div class="org">Rochester Institute of Technology (RIT)</div>
+            <div class="meta">Rochester, New York, USA</div>
+            <div class="meta last">2016 &ndash; 2018</div>
+            <p>Capstone: <em>Analyzing an Online Community for Lyme Disease Support</em>, on extracting temporal expressions from medical forum posts.</p>
+            <p style="margin-top:8px">Advanced Certificate in Big Data Analytics (2018)</p>
+          </div>
+        </div>
+
+        <div class="item">
+          <div>
+            <h3>B.E. in Information Technology</h3>
+            <div class="org">LDRP-ITR, Kadi Sarva Vishwavidyalaya</div>
+            <div class="meta">Gandhinagar, Gujarat, India</div>
+            <div class="meta last">2012 &ndash; 2016</div>
+            <p>CPI 8.32/10. Chairperson, IEEE Student Branch (2014&ndash;15); editor of the college's first magazine, <em>Eternite</em>.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-label">Skills</div>
+        <h2>Technical areas</h2>
+      </div>
+      <div class="skills">
+        <div class="skill">
+          <h3>Programming languages</h3>
+          <div class="chips"><span class="chip">Python</span><span class="chip">Java</span><span class="chip">C#</span><span class="chip">SQL</span><span class="chip">JavaScript</span><span class="chip">TypeScript</span></div>
+        </div>
+        <div class="skill">
+          <h3>LLM research &amp; evaluation</h3>
+          <div class="chips"><span class="chip">Conflicting-document experiment design</span><span class="chip">Document-order ablation</span><span class="chip">Temporal / superseded-rule evaluation</span><span class="chip">LLM-as-judge evaluation</span><span class="chip">Differential testing</span><span class="chip">Multi-model, multi-run reproducibility</span><span class="chip">OpenAI API</span></div>
+        </div>
+        <div class="skill">
+          <h3>ML frameworks &amp; libraries</h3>
+          <div class="chips"><span class="chip">PyTorch</span><span class="chip">scikit-learn</span><span class="chip">NumPy</span><span class="chip">pandas</span><span class="chip">matplotlib</span></div>
+        </div>
+        <div class="skill">
+          <h3>Databases</h3>
+          <div class="chips"><span class="chip">PostgreSQL</span><span class="chip">MySQL</span><span class="chip">SQL Server</span><span class="chip">Elasticsearch</span><span class="chip">NoSQL</span></div>
+        </div>
+        <div class="skill">
+          <h3>Infrastructure &amp; tools</h3>
+          <div class="chips"><span class="chip">Git</span><span class="chip">Jenkins</span><span class="chip">Bitbucket</span><span class="chip">Postman</span><span class="chip">JIRA</span><span class="chip">Microservices</span><span class="chip">REST APIs</span><span class="chip">CI/CD</span></div>
+        </div>
+        <div class="skill">
+          <h3>Methodology</h3>
+          <div class="chips"><span class="chip">Distributed systems design</span><span class="chip">Object-oriented programming</span><span class="chip">Agile / Scrum</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONORS -->
+  <section id="honors">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-label">Honors</div>
+        <h2>Honors &amp; awards</h2>
+      </div>
+      <div class="timeline">
+        <div class="item">
+          <h3>Richard E. Merwin Scholarship</h3>
+          <div class="org">IEEE Computer Society</div>
+          <div class="meta last">March 2016</div>
+          <p>Awarded to active student volunteer leaders who show promise in their academic and professional efforts.</p>
+        </div>
+        <div class="item">
+          <h3>Academic Merit Scholarship (30%)</h3>
+          <div class="org">Rochester Institute of Technology</div>
+          <div class="meta">2018</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WRITING -->
+  <section id="writing">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-label">Writing</div>
+        <h2>Publications, writing &amp; volunteering</h2>
+      </div>
+      <div class="timeline">
+        <div class="item">
+          <h3><a href="https://www.iotevolutionworld.com/fog/articles/405687-interdependency-iot-cloud-computing.htm" target="_blank" rel="noopener">Interdependency of IoT and Cloud Computing</a></h3>
+          <div class="org">IoT Evolution World</div>
+          <div class="meta">June 2015</div>
+        </div>
+        <div class="item">
+          <h3><a href="https://www.channeltimes.com/cloud-computing-rains-over-government-private-sectors-in-india" target="_blank" rel="noopener">Cloud Computing Rains Over Government, Private Sectors In India</a></h3>
+          <div class="org">ChannelTimes</div>
+          <div class="meta">August 2014</div>
+        </div>
+        <div class="item">
+          <h3>Expert, Public Visibility Initiative</h3>
+          <div class="org">IEEE &middot; Volunteer</div>
+          <div class="meta last">Oct 2014 &ndash; Jul 2016</div>
+          <p>Authored articles for Indian media outlets on emerging innovations and current developments in information technology, as part of IEEE&rsquo;s initiative to increase public understanding of engineering and technology.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap contact">
+      <div class="sec-head">
+        <div class="sec-label">Contact</div>
+        <h2>Let's connect</h2>
+        <p class="sec-intro">Interested in research and engineering work on making AI systems reliable and verifiable. Email is the best way to reach me.</p>
+      </div>
+      <div class="links">
+        <a class="link-row" href="mailto:vaghela.maitri@gmail.com">Email <span>vaghela.maitri@gmail.com</span></a>
+        <a class="link-row" href="https://www.linkedin.com/in/maitrivaghela" target="_blank" rel="noopener">LinkedIn <span>linkedin.com/in/maitrivaghela</span></a>
+        <a class="link-row" href="https://github.com/MaitriVaghela" target="_blank" rel="noopener">GitHub <span>github.com/MaitriVaghela</span></a>
+        <a class="link-row" href="cv.pdf" target="_blank" rel="noopener">CV <span>PDF</span></a>
+        <a class="link-row" href="resume.pdf" target="_blank" rel="noopener">Resume <span>PDF</span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2026 Maitri Vaghela</div>
+</footer>
+
+</body>
+</html>
